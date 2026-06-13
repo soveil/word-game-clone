@@ -109,6 +109,7 @@ function isValidGuess() {
     return false;
 }
 
+// Determine if a guess is valid, and what letters are correct
 function processGuess() {
     if (!isCompleteGuess()) {
         showNotification("Not enough letters");
@@ -120,19 +121,39 @@ function processGuess() {
         return;
     }
     let isCorrectGuess = true;
+    let correctLetters = [].fill(false, 0, 5);
+    let wordArray = [...word]; // track already marked letters from word in guess
+
+    // Mark correct letters in guess
     for (let i = 0; i < 5; i++) {
-        if (guess[i] != word.charAt(i)) {
-            isCorrectGuess = false;
-            if (word.includes(guess[i])) {
-                getSquare(i).classList.add("misplaced-guess");
-                keyboardLetters[guess[i]].classList.add("misplaced-guess");
-            } else {
-                getSquare(i).classList.add("incorrect-guess");
-                keyboardLetters[guess[i]].classList.add("incorrect-guess");
-            }
-        } else {
+        if (guess[i] == wordArray[i]) {
+            wordArray[i] = "";
+            correctLetters[i] = true;
             getSquare(i).classList.add("correct-guess");
             keyboardLetters[guess[i]].classList.add("correct-guess");
+        } else {
+            isCorrectGuess = false;
+        }
+    }
+
+    // Mark misplaced and incorrect letters in guess
+    for (let i = 0; i < 5; i++) {
+        // skip correct letters
+        if (correctLetters[i]) {
+            continue;
+        }
+        console.log(guess[i], wordArray);
+        let letterIndex = wordArray.findIndex((element) => {
+            return element == guess[i];
+        });
+        console.log(letterIndex);
+        if (letterIndex == -1) {
+            getSquare(i).classList.add("incorrect-guess");
+            keyboardLetters[guess[i]].classList.add("incorrect-guess");
+        } else {
+            wordArray[letterIndex] = "";
+            getSquare(i).classList.add("misplaced-guess");
+            keyboardLetters[guess[i]].classList.add("misplaced-guess");
         }
     }
     // Game won
