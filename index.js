@@ -58,6 +58,7 @@ function clamp(value, min, max) {
 // Reset the game to it's starting state
 async function resetGame() {
     // Game
+    gameOver = false;
     guess = ["", "", "", "", ""];
     word = words[Math.floor(Math.random() * words.length)];
     rows = [];
@@ -126,7 +127,7 @@ function processGuess() {
         return;
     }
     let isCorrectGuess = true;
-    let correctLetters = [].fill(false, 0, 5);
+    let correctLetters = new Array(5).fill(false, 0, 5);
     let wordArray = [...word]; // track already marked letters from word in guess
 
     // Mark correct letters in guess
