@@ -63,6 +63,7 @@ body {
     background: var(--letter-background);
     border-radius: 10%;
     font-size: 40px;
+    transition: background-color 0.5s;
 }
 
 .game-square.correct-guess {

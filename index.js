@@ -112,6 +112,7 @@ function isValidGuess() {
 function processGuess() {
     if (!isCompleteGuess()) {
         showNotification("Not enough letters");
+        console.log("Not enough letters");
         return;
     }
     if (!isValidGuess()) {
@@ -134,14 +135,19 @@ function processGuess() {
             keyboardLetters[guess[i]].classList.add("correct-guess");
         }
     }
+    // Game won
     if (isCorrectGuess) {
         gameWonContainer.hidden = false;
         keyboardContainer.hidden = true;
-    } else if (activeRowIndex < 5) {
+    }
+    // Next guess
+    else if (activeRowIndex < 5) {
         guess = ["", "", "", "", ""];
         activeRowIndex++;
         activeSquareIndex = 0;
-    } else {
+    }
+    // Game Over
+    else {
         gameOverContainer.hidden = false;
         keyboardContainer.hidden = true;
     }
@@ -177,7 +183,10 @@ function createKeyboardRow(letters, bottom = false) {
         let enter = document.createElement("button");
         enter.id = "enter-key";
         enter.type = "button";
-        enter.addEventListener("click", processEnter);
+        enter.addEventListener("click", () => {
+            notificationContainer.classList.remove("notify");
+            processEnter();
+        });
         enter.addEventListener("mousedown", (event) => {
             event.preventDefault();
         });
@@ -191,6 +200,7 @@ function createKeyboardRow(letters, bottom = false) {
         letter.type = "button";
         letter.textContent = char;
         letter.addEventListener("click", () => {
+            notificationContainer.classList.remove("notify");
             processLetter(char);
         });
         letter.addEventListener("mousedown", (event) => {
@@ -205,7 +215,10 @@ function createKeyboardRow(letters, bottom = false) {
         let backspace = document.createElement("button");
         backspace.id = "backspace-key";
         backspace.type = "button";
-        backspace.addEventListener("click", processBackspace);
+        backspace.addEventListener("click", () => {
+            notificationContainer.classList.remove("notify");
+            processBackspace();
+        });
         backspace.addEventListener("mousedown", (event) => {
             event.preventDefault();
         });
@@ -225,9 +238,8 @@ function createKeyboard() {
 function showNotification(msg) {
     notificationParagraph.textContent = msg;
     notificationContainer.classList.add("notify");
+    console.log(notificationContainer.classList);
 }
-
-// Game logic
 
 // Delete the previous letter
 function processBackspace() {
