@@ -13,13 +13,21 @@ let gameContainer = document.getElementById("game-container");
 let gameOverContainer = document.getElementById("game-over-container");
 let gameWonContainer = document.getElementById("game-won-container");
 let keyboardContainer = document.getElementById("keyboard-container");
-let buttons = document.querySelectorAll(".play-button");
+let notificationContainer = document.getElementsByClassName(
+    "notification-container",
+)[0];
+let notificationParagraph = notificationContainer.children[0];
+let playButtons = document.querySelectorAll(".play-button");
 
 resetGame();
 
 // Process keypresses
-document.addEventListener("keydown", function(event) {
+document.addEventListener("keydown", (event) => {
     console.log(event.key);
+    if (event.ctrlKey || event.metaKey || event.altKey) {
+        return;
+    }
+    notificationContainer.classList.remove("notify");
     let upperKey = event.key.toUpperCase();
     if (event.key == "Backspace") {
         processBackspace();
@@ -34,7 +42,7 @@ document.addEventListener("keydown", function(event) {
 });
 
 // Restart game
-buttons.forEach((button) => {
+playButtons.forEach((button) => {
     button.addEventListener("click", resetGame);
 });
 
@@ -103,11 +111,11 @@ function isValidGuess() {
 
 function processGuess() {
     if (!isCompleteGuess()) {
-        console.log("Not enough letters");
+        showNotification("Not enough letters");
         return;
     }
     if (!isValidGuess()) {
-        console.log("Not a valid guess");
+        showNotification("Not a valid guess");
         return;
     }
     let isCorrectGuess = true;
@@ -170,7 +178,7 @@ function createKeyboardRow(letters, bottom = false) {
         enter.id = "enter-key";
         enter.type = "button";
         enter.addEventListener("click", processEnter);
-        enter.addEventListener("mousedown", function(event) {
+        enter.addEventListener("mousedown", (event) => {
             event.preventDefault();
         });
 
@@ -182,10 +190,10 @@ function createKeyboardRow(letters, bottom = false) {
         let letter = document.createElement("button");
         letter.type = "button";
         letter.textContent = char;
-        letter.addEventListener("click", function(event) {
+        letter.addEventListener("click", () => {
             processLetter(char);
         });
-        letter.addEventListener("mousedown", function(event) {
+        letter.addEventListener("mousedown", (event) => {
             event.preventDefault();
         });
         keyboardLetters[char] = letter;
@@ -198,7 +206,7 @@ function createKeyboardRow(letters, bottom = false) {
         backspace.id = "backspace-key";
         backspace.type = "button";
         backspace.addEventListener("click", processBackspace);
-        backspace.addEventListener("mousedown", function(event) {
+        backspace.addEventListener("mousedown", (event) => {
             event.preventDefault();
         });
 
@@ -212,6 +220,11 @@ function createKeyboard() {
     createKeyboardRow("QWERTYUIOP");
     createKeyboardRow("ASDFGHJKL");
     createKeyboardRow("ZXCVBNM", true);
+}
+
+function showNotification(msg) {
+    notificationParagraph.textContent = msg;
+    notificationContainer.classList.add("notify");
 }
 
 // Game logic
