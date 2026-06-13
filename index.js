@@ -8,6 +8,7 @@ let squares = [];
 let activeSquareIndex = 0;
 let activeRowIndex = 0;
 let keyboardLetters = {};
+let gameOver = false;
 
 let gameContainer = document.getElementById("game-container");
 let gameOverContainer = document.getElementById("game-over-container");
@@ -29,10 +30,14 @@ document.addEventListener("keydown", (event) => {
     }
     notificationContainer.classList.remove("notify");
     let upperKey = event.key.toUpperCase();
-    if (event.key == "Backspace") {
+    if (event.key === "Backspace") {
         processBackspace();
-    } else if (event.key == "Enter") {
-        processEnter();
+    } else if (event.key === "Enter") {
+        if (gameOver) {
+            resetGame();
+        } else {
+            processEnter();
+        }
     } else if (
         upperKey in keyboardLetters &&
         keyboardLetters.hasOwnProperty(upperKey)
@@ -81,7 +86,7 @@ function getSquare(squareIndex) {
 // Verify full guess is entered
 function isCompleteGuess() {
     for (let i = 0; i < 5; i++) {
-        if (guess[i].length == 0) {
+        if (guess[i].length === 0) {
             return false;
         }
     }
@@ -97,7 +102,7 @@ function isValidGuess() {
     while (left <= right) {
         let mid = Math.floor(left + (right - left) / 2);
 
-        if (guesses[mid] == guessString) {
+        if (guesses[mid] === guessString) {
             return true;
         }
         if (guesses[mid] < guessString) {
@@ -126,7 +131,7 @@ function processGuess() {
 
     // Mark correct letters in guess
     for (let i = 0; i < 5; i++) {
-        if (guess[i] == wordArray[i]) {
+        if (guess[i] === wordArray[i]) {
             wordArray[i] = "";
             correctLetters[i] = true;
             getSquare(i).classList.add("correct-guess");
@@ -144,10 +149,10 @@ function processGuess() {
         }
         console.log(guess[i], wordArray);
         let letterIndex = wordArray.findIndex((element) => {
-            return element == guess[i];
+            return element === guess[i];
         });
         console.log(letterIndex);
-        if (letterIndex == -1) {
+        if (letterIndex === -1) {
             getSquare(i).classList.add("incorrect-guess");
             keyboardLetters[guess[i]].classList.add("incorrect-guess");
         } else {
@@ -160,6 +165,7 @@ function processGuess() {
     if (isCorrectGuess) {
         gameWonContainer.hidden = false;
         keyboardContainer.hidden = true;
+        gameOver = true;
     }
     // Next guess
     else if (activeRowIndex < 5) {
@@ -171,6 +177,7 @@ function processGuess() {
     else {
         gameOverContainer.hidden = false;
         keyboardContainer.hidden = true;
+        gameOver = true;
     }
 }
 
@@ -266,7 +273,7 @@ function showNotification(msg) {
 function processBackspace() {
     activeSquareIndex = clamp(activeSquareIndex, 0, 4);
 
-    if (getSquare(activeSquareIndex).textContent == "") {
+    if (getSquare(activeSquareIndex).textContent === "") {
         if (activeSquareIndex != 0) {
             activeSquareIndex--;
             getSquare(activeSquareIndex).textContent = "";
