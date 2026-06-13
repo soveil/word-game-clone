@@ -1,0 +1,180 @@
+:root {
+    --background: #1e1e2e;
+
+    --light-letter-text: #cdd6f4;
+    --letter-background: #11111b;
+    --dark-letter-text: #11111b;
+
+    --keyboard-text: #11111b;
+    --keyboard-background: #bac2de;
+
+    --yellow: #fab387;
+    --green: #a6e3a1;
+    --gray: #585b70;
+}
+
+@font-face {
+    font-family: "Inter";
+    src:
+        local("Inter"),
+        url("../fonts/Inter-VariableFont_opsz,wght.ttf") format("ttf");
+}
+
+* {
+    padding: 0;
+    margin: 0;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    gap: 50px;
+    background: var(--background);
+    font-family: "Inter";
+}
+
+#game-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: top;
+    align-items: center;
+    padding: 10px;
+    gap: 4px;
+}
+
+.game-row {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 4px;
+}
+
+.game-square {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 72px;
+    color: var(--light-letter-text);
+    background: var(--letter-background);
+    border-radius: 10%;
+    font-size: 40px;
+    font-weight: 700;
+}
+
+.game-square.correct-guess {
+    color: var(--dark-letter-text);
+    background-color: var(--green);
+}
+
+.game-square.incorrect-guess {
+    color: var(--dark-letter-text);
+    background-color: var(--gray);
+}
+
+.game-square.misplaced-guess {
+    color: var(--dark-letter-text);
+    background-color: var(--yellow);
+}
+
+#keyboard-container {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: center;
+    justify-content: center;
+}
+
+.keyboard-row {
+    display: flex;
+    flex-direction: row;
+    gap: 4px;
+}
+
+.keyboard-row>button {
+    display: flex;
+    background: var(--keyboard-background);
+    color: var(--keyboard-text);
+    font-size: 32px;
+    font-weight: 700;
+    width: 56px;
+    height: 56px;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10%;
+    border: 0;
+}
+
+#enter-key,
+#backspace-key {
+    background-position: center;
+    background-size: 40px;
+    background-repeat: no-repeat;
+}
+
+#enter-key {
+    background-image: url("../assets/check.svg");
+}
+
+#backspace-key {
+    background-image: url("../assets/backspace.svg");
+}
+
+.keyboard-row>button.incorrect-guess {
+    background: var(--gray);
+}
+
+.keyboard-row>button.misplaced-guess {
+    background: var(--yellow);
+}
+
+.keyboard-row>button.correct-guess {
+    background: var(--green);
+}
+
+#game-over-container,
+#game-won-container {
+    display: flex;
+    font-size: 64px;
+    font-weight: 700;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-evenly;
+    height: 175px;
+    border-radius: 10%;
+}
+
+#game-over-container {
+    color: var(--yellow);
+}
+
+#game-won-container {
+    color: var(--green);
+}
+
+#game-over-container>button,
+#game-won-container>button {
+    font-size: 42px;
+    font-family: inherit;
+    font-weight: 700;
+    background: var(--keyboard-background);
+    padding: 8px;
+    border: 0;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+#game-won-container>button:hover {
+    background: var(--green);
+}
+
+#game-over-container>button:hover {
+    background: var(--yellow);
+}
+
+[hidden] {
+    display: none !important;
+}

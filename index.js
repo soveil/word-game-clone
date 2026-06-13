@@ -1,0 +1,254 @@
+import words from "./possible-words.js";
+import guesses from "./possible-guesses.js";
+
+let word = "";
+let guess = ["", "", "", "", ""];
+let rows = [];
+let squares = [];
+let activeSquareIndex = 0;
+let activeRowIndex = 0;
+let keyboardLetters = {};
+
+let gameContainer = document.getElementById("game-container");
+let gameOverContainer = document.getElementById("game-over-container");
+let gameWonContainer = document.getElementById("game-won-container");
+let keyboardContainer = document.getElementById("keyboard-container");
+let buttons = document.querySelectorAll(".play-button");
+
+resetGame();
+
+// Process keypresses
+document.addEventListener("keydown", function(event) {
+    console.log(event.key);
+    let upperKey = event.key.toUpperCase();
+    if (event.key == "Backspace") {
+        processBackspace();
+    } else if (event.key == "Enter") {
+        processEnter();
+    } else if (
+        upperKey in keyboardLetters &&
+        keyboardLetters.hasOwnProperty(upperKey)
+    ) {
+        processLetter(upperKey);
+    }
+});
+
+// Restart game
+buttons.forEach((button) => {
+    button.addEventListener("click", resetGame);
+});
+
+function clamp(value, min, max) {
+    return Math.min(Math.max(value, min), max);
+}
+
+// Reset the game to it's starting state
+async function resetGame() {
+    // Game
+    guess = ["", "", "", "", ""];
+    word = words[Math.floor(Math.random() * words.length)];
+    rows = [];
+    squares = [];
+    activeSquareIndex = 0;
+    activeRowIndex = 0;
+    keyboardLetters = {};
+
+    // DOM
+    gameContainer.replaceChildren();
+    keyboardContainer.replaceChildren();
+    gameOverContainer.hidden = true;
+    gameWonContainer.hidden = true;
+    keyboardContainer.hidden = false;
+    for (let i = 0; i < 6; i++) {
+        createRow();
+    }
+    createKeyboard();
+}
+
+// squareIndex should be 0-4 (the index on the active row)
+function getSquare(squareIndex) {
+    return squares.at(activeRowIndex * 5 + squareIndex);
+}
+
+// Verify full guess is entered
+function isCompleteGuess() {
+    for (let i = 0; i < 5; i++) {
+        if (guess[i].length == 0) {
+            return false;
+        }
+    }
+    return true;
+}
+
+// Binary search possible guess for user's guess
+function isValidGuess() {
+    let guessString = guess.join("");
+
+    let left = 0;
+    let right = guesses.length - 1;
+    while (left <= right) {
+        let mid = Math.floor(left + (right - left) / 2);
+
+        if (guesses[mid] == guessString) {
+            return true;
+        }
+        if (guesses[mid] < guessString) {
+            left = mid + 1;
+        } else {
+            right = mid - 1;
+        }
+    }
+    return false;
+}
+
+function processGuess() {
+    if (!isCompleteGuess()) {
+        console.log("Not enough letters");
+        return;
+    }
+    if (!isValidGuess()) {
+        console.log("Not a valid guess");
+        return;
+    }
+    let isCorrectGuess = true;
+    for (let i = 0; i < 5; i++) {
+        if (guess[i] != word.charAt(i)) {
+            isCorrectGuess = false;
+            if (word.includes(guess[i])) {
+                getSquare(i).classList.add("misplaced-guess");
+                keyboardLetters[guess[i]].classList.add("misplaced-guess");
+            } else {
+                getSquare(i).classList.add("incorrect-guess");
+                keyboardLetters[guess[i]].classList.add("incorrect-guess");
+            }
+        } else {
+            getSquare(i).classList.add("correct-guess");
+            keyboardLetters[guess[i]].classList.add("correct-guess");
+        }
+    }
+    if (isCorrectGuess) {
+        gameWonContainer.hidden = false;
+        keyboardContainer.hidden = true;
+    } else if (activeRowIndex < 5) {
+        guess = ["", "", "", "", ""];
+        activeRowIndex++;
+        activeSquareIndex = 0;
+    } else {
+        gameOverContainer.hidden = false;
+        keyboardContainer.hidden = true;
+    }
+}
+
+// Game elements
+function createSquare() {
+    let square = document.createElement("p");
+    square.className = "game-square";
+    squares.push(square);
+}
+
+function createRow() {
+    let row = document.createElement("div");
+    row.className = "game-row";
+
+    for (let i = 0; i < 5; i++) {
+        createSquare();
+        row.appendChild(squares.at(-1));
+    }
+    rows.push(row);
+    gameContainer.appendChild(row);
+}
+
+// Create one row on the keyboard
+// Use bottom = true to create an enter and backspace key
+function createKeyboardRow(letters, bottom = false) {
+    let keyboardRow = document.createElement("div");
+    keyboardRow.className = "keyboard-row";
+
+    // Create enter key
+    if (bottom) {
+        let enter = document.createElement("button");
+        enter.id = "enter-key";
+        enter.type = "button";
+        enter.addEventListener("click", processEnter);
+        enter.addEventListener("mousedown", function(event) {
+            event.preventDefault();
+        });
+
+        keyboardRow.appendChild(enter);
+    }
+
+    // Create letters
+    for (let char of [...letters]) {
+        let letter = document.createElement("button");
+        letter.type = "button";
+        letter.textContent = char;
+        letter.addEventListener("click", function(event) {
+            processLetter(char);
+        });
+        letter.addEventListener("mousedown", function(event) {
+            event.preventDefault();
+        });
+        keyboardLetters[char] = letter;
+        keyboardRow.appendChild(letter);
+    }
+
+    // Create backspace key
+    if (bottom) {
+        let backspace = document.createElement("button");
+        backspace.id = "backspace-key";
+        backspace.type = "button";
+        backspace.addEventListener("click", processBackspace);
+        backspace.addEventListener("mousedown", function(event) {
+            event.preventDefault();
+        });
+
+        keyboardRow.appendChild(backspace);
+    }
+
+    keyboardContainer.appendChild(keyboardRow);
+}
+
+function createKeyboard() {
+    createKeyboardRow("QWERTYUIOP");
+    createKeyboardRow("ASDFGHJKL");
+    createKeyboardRow("ZXCVBNM", true);
+}
+
+// Game logic
+
+// Delete the previous letter
+function processBackspace() {
+    activeSquareIndex = clamp(activeSquareIndex, 0, 4);
+
+    if (getSquare(activeSquareIndex).textContent == "") {
+        if (activeSquareIndex != 0) {
+            activeSquareIndex--;
+            getSquare(activeSquareIndex).textContent = "";
+            guess[activeSquareIndex] = "";
+        }
+    } else {
+        getSquare(activeSquareIndex).textContent = "";
+        guess[activeSquareIndex] = "";
+        if (activeSquareIndex != 4) {
+            activeSquareIndex--;
+        }
+    }
+}
+
+// Try to check the guess
+function processEnter() {
+    console.log("Guess:", guess.join(""));
+    console.log("Word:", word);
+    processGuess();
+}
+
+// Input a letter
+function processLetter(letter) {
+    activeRowIndex = clamp(activeRowIndex, 0, 5);
+    activeSquareIndex = clamp(activeSquareIndex, 0, 5);
+    if (activeSquareIndex < 5) {
+        squares.at(activeRowIndex * 5 + activeSquareIndex).textContent = letter;
+        guess[activeSquareIndex] = letter;
+        activeSquareIndex++;
+    }
+}
